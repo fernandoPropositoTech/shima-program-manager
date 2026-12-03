@@ -1,72 +1,389 @@
-﻿# Shima Program Manager
+﻿
+# Shima Program Manager
 
-## Sobre o projeto
+Sistema de Gestão e Versionamento de Programas Industriais para máquinas de malharia computadorizada Shima Seiki.
 
-Software para organizar o ciclo de programas de máquinas de malharia, inspirado em um problema real de operação industrial. Desenvolvido em Python para uso local no Windows, está em desenvolvimento com arquivos simulados.
+## 1. Sobre o projeto
 
-Nomes de empresas e programas nos testes são dados simulados de desenvolvimento e não representam clientes ou usuários do produto.
+O Shima Program Manager é um projeto desenvolvido a partir de uma necessidade real da indústria têxtil, identificada durante mais de 20 anos de experiência profissional no setor.
 
-## Problema
+O objetivo é organizar, armazenar, localizar e controlar programas industriais, reduzindo riscos de perda de arquivos, retrabalho e utilização de versões incorretas durante o desenvolvimento e a produção de peças de malharia.
 
-O fluxo baseado em arquivos e pen drives dificulta a organização e a localização correta dos programas. O retorno de arquivos ajustados na máquina exige cuidado para evitar sobrescritas indevidas e perda do original.
+O projeto também integra as atividades acadêmicas da disciplina Projeto de Software do curso de Análise e Desenvolvimento de Sistemas.
 
-## Fluxo
+## 2. Problema identificado
 
-APEX → ZERO-ZERO (.000) → repositório → pen drive → máquina → programa ajustado (.112) → identificação → 01_AJUSTES
+Atualmente, parte do gerenciamento dos programas industriais é realizada manualmente, utilizando pastas locais e dispositivos USB.
 
-As extensões `.000` e `.112` representam o fluxo estudado. Os testes utilizam arquivos simulados: o sistema não interpreta nem edita o formato industrial Shima. O pen drive e o ajuste na máquina são simulados localmente.
+Esse processo apresenta dificuldades como:
 
-## Funcionalidades atuais
+- Falta de controle centralizado dos programas.
+- Dificuldade para localizar arquivos.
+- Ausência de histórico organizado de alterações.
+- Risco de sobrescrever programas originais.
+- Dificuldade para identificar programas aprovados.
+- Retrabalho durante o desenvolvimento de peças.
 
-- Localização de ZERO-ZERO e envio de uma cópia para USB simulado.
-- Simulação do retorno `.112`, preservando o `.000`.
-- Identificação do programa retornado e do cliente pela estrutura do repositório, sem interpretar prefixos.
-- Tratamento de ambiguidades na identificação do retorno.
-- Importação e atualização segura do `.112` em `01_AJUSTES`, com temporário e substituição atômica.
-- Detecção de retorno sem alteração por comparação de bytes.
-- Processamento em lote com isolamento de erros por arquivo.
-- Proteção do ZERO-ZERO nas operações implementadas, sem escrita no original.
+## 3. Objetivos
 
-O ajuste atual conserva seu nome. Não há histórico automático nem pastas de versões. A importação preserva o arquivo no USB simulado.
+- Centralizar o gerenciamento dos programas industriais.
+- Preservar os arquivos originais.
+- Implementar o controle de versões.
+- Melhorar a rastreabilidade das alterações.
+- Facilitar a localização dos programas.
+- Reduzir riscos operacionais e retrabalho.
+- Apoiar os profissionais de desenvolvimento e produção.
 
-## Arquitetura atual
+## 4. Fluxo operacional
 
-| Módulo | Responsabilidade |
-| --- | --- |
-| `app/config.py` | Define caminhos a partir da localização do projeto. |
-| `app/program_finder.py` | Localiza a primeira correspondência de ZERO-ZERO. |
-| `app/program_sender.py` | Copia o ZERO-ZERO para USB simulado, protegendo destinos existentes. |
-| `app/shima_simulator.py` | Cria um `.112` simulado a partir do `.000` no USB. |
-| `app/return_identifier.py` | Identifica o retorno e sinaliza correspondências ambíguas. |
-| `app/adjustment_importer.py` | Importa ou atualiza o ajuste identificado em `01_AJUSTES`. |
-| `app/batch_processor.py` | Processa os `.112` diretamente no USB e resume os resultados. |
+```text
+APEX
+  |
+  v
+Programa original (.000)
+  |
+  v
+Repositório local
+  |
+  v
+Dispositivo USB
+  |
+  v
+Máquina Shima Seiki
+  |
+  v
+Programa ajustado (.112)
+  |
+  v
+Identificação do programa
+  |
+  v
+Importação do ajuste
+  |
+  v
+Histórico de versões (planejado)
+  |
+  v
+Aprovação do programa
+```
 
-`repository/` organiza os arquivos por ano, cliente e programa. `simulated_usb/` representa o pen drive. `tests/` contém testes com dados controlados em diretórios temporários e limpeza automática.
+## 5. Funcionalidades implementadas
 
-## Segurança dos dados
+- Localização de programas industriais.
+- Cadastro seguro de programas originais (.000).
+- Envio de arquivos para dispositivo USB simulado.
+- Simulação de retorno de programas ajustados (.112).
+- Identificação de programas e clientes.
+- Importação segura de arquivos ajustados.
+- Processamento de arquivos em lote.
+- Comparação de arquivos.
+- Proteção dos programas originais.
+- Aprovação manual de programas.
+- Detecção de unidades removíveis no Windows.
+- Testes automatizados dos módulos.
 
-Arquivos industriais reais não fazem parte do repositório público. O Git ignora todo o conteúdo de `repository/` e `simulated_usb/`, independentemente da extensão, mantendo apenas os `.gitkeep` das duas pastas. Isso inclui `.000`, `.112` e futuras extensões.
+## 6. Funcionalidades planejadas
 
-Arquivos de ambiente, configurações locais de IDE e caches Python também são ignorados. Não adicione dados industriais, pessoais ou credenciais ao código ou à documentação. O ignore não remove arquivos previamente rastreados nem impede adição forçada; revise os arquivos antes de publicar.
+- Interface web local.
+- Cadastro de clientes.
+- Cadastro de programas industriais pela interface.
+- Banco de dados relacional.
+- Histórico completo de versões.
+- Recuperação de versões anteriores.
+- Consulta por cliente, código e modelo.
+- Controle de aprovação pela interface.
+- Autenticação de usuários.
+- Controle de permissões.
+- Backup e recuperação de dados.
 
-## Testes
+## 7. Tecnologias
 
-Os testes automatizados usam `unittest`, sem dependências externas ou programas industriais reais. Na raiz do projeto, execute:
+### Implementação atual
 
-```powershell
+- Python
+- Pathlib
+- Shutil
+- Unittest
+- Git
+- GitHub
+- Windows
+
+### Arquitetura planejada
+
+- Python 3.12
+- FastAPI
+- SQLAlchemy
+- SQLite
+- Jinja2
+- HTML
+- CSS
+- Uvicorn
+
+## 8. Arquitetura proposta
+
+O sistema utilizará uma arquitetura monolítica organizada em camadas, separando a interface, as regras de negócio e o armazenamento de dados.
+
+```text
+Interface Web
+HTML / CSS / Jinja2
+        |
+        v
+API - FastAPI
+        |
+        v
+Regras de negócio - Python
+        |
+        v
+Camada de persistência - SQLAlchemy
+        |
+        +----------------------+
+        |                      |
+        v                      v
+Banco SQLite            Arquivos locais
+Metadados               Programas industriais
+```
+
+A aplicação será executada localmente, sem depender de conexão permanente com a internet.
+
+## 9. Estrutura do projeto
+
+```text
+shima-program-manager/
+|
+|-- app/
+|   |-- __init__.py
+|   |-- config.py
+|   |-- program_finder.py
+|   |-- program_sender.py
+|   |-- shima_simulator.py
+|   |-- return_identifier.py
+|   |-- adjustment_importer.py
+|   |-- batch_processor.py
+|   |-- program_registrar.py
+|   |-- program_approver.py
+|   |-- removable_drive_detector.py
+|
+|-- tests/
+|-- repository/
+|-- simulated_usb/
+|-- .gitignore
+|-- README.md
+```
+
+## 10. Modelagem de dados proposta
+
+### Cliente
+
+- id
+- nome
+
+### Programa
+
+- id
+- cliente_id
+- codigo
+- modelo
+- tipo_maquina
+
+### VersaoPrograma
+
+- id
+- programa_id
+- numero_versao
+- extensao
+- caminho_arquivo
+- data_criacao
+- hash_arquivo
+- observacoes
+- status_aprovacao
+
+### Relacionamentos
+
+```text
+Cliente (1) -------- (N) Programa
+
+Programa (1) ------- (N) VersaoPrograma
+```
+
+Um cliente pode possuir vários programas.
+
+Um programa pode possuir várias versões.
+
+Cada versão pertence a um único programa.
+
+O SQLite será responsável pelo armazenamento dos metadados, enquanto os arquivos industriais permanecerão em diretórios locais.
+
+## 11. Requisitos funcionais
+
+| Código | Requisito |
+|--------|-----------|
+| RF01 | Cadastro de clientes |
+| RF02 | Cadastro de programas |
+| RF03 | Consulta de programas |
+| RF04 | Importação de ajustes |
+| RF05 | Recuperação de versões |
+| RF06 | Aprovação de versões |
+| RF07 | Importação em lote |
+
+## 12. Requisitos não funcionais
+
+| Código | Requisito |
+|--------|-----------|
+| RNF01 | Autenticação e controle de acesso |
+| RNF02 | Segurança e proteção dos dados |
+| RNF03 | Desempenho e portabilidade |
+| RNF04 | Usabilidade e acessibilidade |
+
+## 13. Segurança e integridade
+
+O projeto considera os seguintes princípios:
+
+- Preservação dos arquivos originais.
+- Validação dos arquivos importados.
+- Prevenção de sobrescrita indevida.
+- Isolamento de erros durante o processamento.
+- Controle de acesso e permissões.
+- Verificação de integridade por hash.
+- Histórico de alterações.
+- Backup dos arquivos e metadados.
+
+Os mecanismos de autenticação, histórico completo e backup fazem parte da evolução planejada.
+
+## 14. Prototipação
+
+Foram planejadas três interfaces principais:
+
+### Tela 1 - Consulta de programas
+
+Pesquisa por cliente, código ou modelo, permitindo localizar programas industriais e acessar seu histórico.
+
+### Tela 2 - Cadastro e importação
+
+Cadastro de clientes e programas, armazenamento de arquivos originais e importação de programas ajustados.
+
+### Tela 3 - Histórico e aprovação
+
+Visualização das versões, identificação de programas aprovados e recuperação de arquivos anteriores.
+
+Os protótipos representam a proposta visual e funcional do sistema.
+
+## 15. Testes automatizados
+
+O projeto utiliza a biblioteca unittest para testar os módulos implementados.
+
+Para executar os testes:
+
+```bash
 python -B -m unittest discover -s tests -v
 ```
 
-## Status
+Os testes abrangem funcionalidades como:
 
-Projeto em desenvolvimento. Próximos objetivos, ainda não implementados:
+- Localização de programas.
+- Envio de arquivos.
+- Identificação de retorno.
+- Importação de ajustes.
+- Processamento em lote.
+- Cadastro de programas.
+- Aprovação de programas.
+- Detecção de dispositivos removíveis.
 
-- Cadastro automatizado de novos programas.
-- Aprovação.
-- Integração com USB real.
-- Interface Windows.
-- Backup.
+## 16. Plano de validação
 
-## Tecnologias
+A validação proposta será realizada com profissionais da empresa parceira, considerando as seguintes atividades:
 
-Python, `pathlib`, `unittest` e biblioteca padrão Python. Sem frameworks ou dependências externas.
+| Atividade | Tempo esperado |
+|-----------|----------------|
+| Localizar um programa | Até 60 segundos |
+| Simular a importação de um ajuste | Até 120 segundos |
+| Identificar uma versão aprovada | Até 60 segundos |
+
+Critérios de aceitação:
+
+- Conclusão das três atividades sem ajuda direta.
+- Cumprimento dos tempos estabelecidos.
+- Satisfação mínima de 4 em uma escala de 1 a 5.
+- Ausência de falhas críticas.
+
+Os indicadores representam metas de validação, não resultados comprovados.
+
+## 17. Roadmap
+
+### Etapa 1 - Fundação
+
+- [x] Estrutura inicial do projeto
+- [x] Localização de programas
+- [x] Envio de arquivos
+- [x] Simulação de ajustes
+- [x] Importação de programas
+- [x] Processamento em lote
+
+### Etapa 2 - Gerenciamento de programas
+
+- [x] Cadastro seguro de programas
+- [x] Aprovação manual
+- [x] Detecção de dispositivos removíveis
+- [ ] Integração completa com dispositivos USB
+
+### Etapa 3 - Banco de dados
+
+- [ ] Implementação do SQLite
+- [ ] Integração com SQLAlchemy
+- [ ] Cadastro de clientes
+- [ ] Histórico de versões
+- [ ] Controle de integridade
+
+### Etapa 4 - Interface e segurança
+
+- [ ] Implementação da API FastAPI
+- [ ] Desenvolvimento das interfaces
+- [ ] Autenticação
+- [ ] Controle de permissões
+- [ ] Backup e recuperação
+
+### Etapa 5 - Validação industrial
+
+- [ ] Testes de integração
+- [ ] Validação com usuários
+- [ ] Avaliação dos indicadores
+- [ ] Melhorias de usabilidade
+- [ ] Implantação em ambiente industrial
+
+## 18. Sustentabilidade e impacto
+
+O projeto está relacionado ao Objetivo de Desenvolvimento Sustentável 9 (ODS 9), Indústria, Inovação e Infraestrutura.
+
+A proposta busca contribuir para a modernização dos processos industriais, redução de retrabalho e melhor aproveitamento dos recursos produtivos.
+
+## 19. Privacidade dos dados
+
+O repositório público utiliza dados e arquivos simulados.
+
+Programas industriais reais, informações confidenciais de clientes e arquivos proprietários não devem ser publicados no GitHub.
+
+## 20. Contexto acadêmico
+
+- Curso: Análise e Desenvolvimento de Sistemas
+- Instituição: Universidade Cruzeiro do Sul
+- Disciplina: Projeto de Software
+- Empresa parceira: Carol Tricot Ltda.
+- Experiência Prática I e II
+
+## 21. Status do projeto
+
+Em desenvolvimento.
+
+O projeto possui módulos iniciais implementados em Python e está evoluindo para uma aplicação com banco de dados relacional, interface web, controle de versões e rastreabilidade industrial.
+
+## 22. Autor
+
+Fernando Caruzo Bento
+
+Profissional com mais de 20 anos de experiência na indústria têxtil, estudante de Análise e Desenvolvimento de Sistemas, em transição para a área de tecnologia e engenharia de dados.
+
+GitHub:
+https://github.com/fernandoPropositoTech
+
+LinkedIn:
+https://www.linkedin.com/in/fernando-caruzo-6131781bb/
+meworks ou dependências externas.
