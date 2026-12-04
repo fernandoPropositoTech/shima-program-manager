@@ -1,3 +1,4 @@
+
 """Cadastro com arquivos simulados em diretorios temporarios."""
 
 from pathlib import Path
@@ -13,7 +14,7 @@ class ProgramRegistrarTests(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve()
         self.repository = self.root / "repository"
         self.repository.mkdir()
         override = patch.object(config, "REPOSITORY_PATH", self.repository)

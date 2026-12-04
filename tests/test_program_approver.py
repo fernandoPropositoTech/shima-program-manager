@@ -1,3 +1,4 @@
+
 """Aprovacao manual com arquivos simulados e isolados."""
 
 import os
@@ -15,7 +16,7 @@ class ProgramApproverTests(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve()
         self.repository = self.root / "repository"
         self.usb = self.root / "simulated_usb"
         self.usb.mkdir()
