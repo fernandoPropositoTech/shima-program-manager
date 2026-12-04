@@ -13,3 +13,5 @@ Desktop.ini
 !/repository/.gitkeep
 /simulated_usb/*
 !/simulated_usb/.gitkeep
+
+.coverage
