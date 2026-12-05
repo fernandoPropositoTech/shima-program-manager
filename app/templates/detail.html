@@ -1,0 +1,36 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ program.codigo }}{% endblock %}
+{% block content %}
+<a class="button secondary" href="/">Voltar aos programas</a>
+<h1>{{ program.codigo }}</h1>
+<p>{{ program.cliente }} · {{ program.ano }}</p>
+{% if message %}<p class="notice" role="status">Sucesso · {{ message }}</p>{% endif %}
+<section class="panel" aria-labelledby="files">
+  <h2 id="files">Arquivos do programa</h2>
+  <p><strong>Estado do ajuste atual</strong> · {{ program.label }}</p>
+  <dl class="files">
+    {% for key, label in files.items() %}
+    <div><dt>{{ label }}</dt>
+      <dd>{% if program.files[key].is_file() %}
+        <span>{{ program.files[key].name }}</span>
+        <a class="button secondary" href="/arquivo?{{ program.query }}&amp;tipo={{ key }}">Baixar {{ label }}</a>
+      {% else %}Arquivo indisponível{% endif %}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+</section>
+{% if fingerprint %}
+<section class="panel" aria-labelledby="approval">
+  <h2 id="approval">Aprovar ajuste atual</h2>
+  <p>A aprovação publica uma cópia do ajuste atual e preserva o original. Uma nova aprovação substitui a cópia aprovada anterior.</p>
+  <form method="post" action="/aprovacao" class="stack">
+    <input type="hidden" name="ano" value="{{ program.ano }}">
+    <input type="hidden" name="cliente" value="{{ program.cliente }}">
+    <input type="hidden" name="codigo" value="{{ program.codigo }}">
+    <input type="hidden" name="versao" value="{{ fingerprint }}">
+    <label class="check"><input type="checkbox" name="confirmar" value="true" required> Confirmo a aprovação deste ajuste.</label>
+    <button type="submit">Aprovar ajuste</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

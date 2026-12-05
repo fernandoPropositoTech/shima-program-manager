@@ -1,0 +1,30 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Shima Program Manager</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/contrast.js" defer></script>
+</head>
+<body>
+<a class="skip button" href="#conteudo">Ir para o conteúdo</a>
+<header class="top">
+  <div class="shell masthead">
+    <a class="brand" href="/">Shima <span>Program Manager</span></a>
+    <nav aria-label="Principal">
+      <a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Programas</a>
+      <a href="/cadastro" {% if request.url.path in ['/cadastro', '/importacao'] %}aria-current="page"{% endif %}>Cadastro e importação</a>
+    </nav>
+    <button class="contrast" type="button" aria-pressed="false" hidden>Alto contraste</button>
+  </div>
+</header>
+<main class="shell" id="conteudo" tabindex="-1">
+  {% block content %}{% endblock %}
+</main>
+<footer class="shell footer">
+  {% if request.app.state.cloud_demo %}Demonstração em nuvem · Alterações são descartadas ao reiniciar.
+  {% else %}Ambiente local de demonstração · Use apenas arquivos fictícios.{% endif %}
+</footer>
+</body>
+</html>

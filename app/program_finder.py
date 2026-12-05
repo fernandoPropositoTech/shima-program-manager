@@ -11,21 +11,23 @@ def find_program(program_name: str) -> Optional[dict]:
     Considera a estrutura ano/cliente/programa/00_ZERO_ZERO/programa.000.
     O caminho retornado e absoluto; o arquivo nao e aberto nem modificado.
     """
-    repository = config.REPOSITORY_PATH
+    return next((item for item in list_programs() if item["programa"] == program_name), None)
 
+
+def list_programs(*, repository=None):
+    """Percorre os originais registrados, incluindo códigos repetidos."""
+    repository = repository or config.REPOSITORY_PATH
     for file_path in sorted(repository.glob("*/*/*/00_ZERO_ZERO/*.000")):
         year, client, program, _, filename = file_path.relative_to(repository).parts
-        if program != program_name or filename != f"{program_name}.000":
+        if filename != f"{program}.000":
             continue
         if not year.isdecimal() or not file_path.is_file():
             continue
 
-        return {
+        yield {
             "ano": int(year),
             "cliente": client,
             "programa": program,
             "nome_arquivo": filename,
             "caminho_arquivo": str(file_path),
         }
-
-    return None

@@ -1,0 +1,44 @@
+﻿{% extends "base.html" %}
+{% block title %}Cadastro e importação{% endblock %}
+{% block content %}
+<h1>Cadastro e importação</h1>
+{% if message %}
+<p class="notice" role="{{ 'alert' if response_status >= 400 else 'status' }}">{{ 'Erro' if response_status >= 400 else 'Resultado' }} · {{ message }}</p>
+{% endif %}
+<div class="forms">
+  <section class="panel" aria-labelledby="register">
+    <h2 id="register">Cadastrar original</h2>
+    <form method="post" action="/cadastro" enctype="multipart/form-data" class="stack">
+      <div><label for="ano">Ano</label><input id="ano" name="ano" inputmode="numeric" pattern="[1-9][0-9]{3}" maxlength="4" required></div>
+      <div><label for="cliente">Cliente</label>
+        {% if demo_clients %}
+        <select id="cliente" name="cliente" required>
+          {% for client in demo_clients %}<option>{{ client }}</option>{% endfor %}
+        </select>
+        {% else %}<input id="cliente" name="cliente" required>{% endif %}
+      </div>
+      <div><label for="codigo">Código do programa</label>
+        <input id="codigo" name="codigo" {% if demo_clients %}pattern="DEMO-[0-9]{3}" maxlength="8"{% endif %} required>
+      </div>
+      <div><label for="original">Arquivo original (.000)</label>
+        <input id="original" name="arquivo" type="file" accept=".000" aria-describedby="original-help" required>
+        <small id="original-help">{% if demo_clients %}Use um original do gerador, como DEMO-404.000.
+          {% else %}Use o código exato como nome do arquivo, seguido de .000. Limite de 16 MiB.{% endif %}</small>
+      </div>
+      <button type="submit">Cadastrar original</button>
+    </form>
+  </section>
+  <section class="panel" aria-labelledby="import">
+    <h2 id="import">Importar ajuste</h2>
+    <form method="post" action="/importacao" enctype="multipart/form-data" class="stack">
+      <div><label for="ajuste">Arquivo ajustado (.112)</label>
+        <input id="ajuste" name="arquivo" type="file" accept=".112" aria-describedby="adjustment-help" required>
+        <small id="adjustment-help">O código no nome do arquivo deve corresponder a um único original.
+          {% if demo_clients %}Use um ajuste do gerador, como DEMO-404.112.{% else %}Limite de 16 MiB.{% endif %}</small>
+      </div>
+      <label class="check"><input type="checkbox" name="substituir" value="true"> Autorizo substituir o ajuste atual se o arquivo for diferente.</label>
+      <button type="submit">Importar ajuste</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -18,7 +18,7 @@ def _validate_name(name):
         raise ValueError("Nome de cliente ou programa invalido.")
 
 
-def register_program(year, client, program_name, source_file) -> dict:
+def register_program(year, client, program_name, source_file, *, repository=None) -> dict:
     """Copia um .000 para um ano de quatro digitos (1000 a 9999).
 
     Aceita ano inteiro ou texto ASCII de quatro digitos. Entradas invalidas
@@ -36,7 +36,7 @@ def register_program(year, client, program_name, source_file) -> dict:
     if source.name != f"{program_name}.000" or not source.is_file():
         raise ValueError("Origem deve ser um arquivo existente com nome exato PROGRAMA.000.")
 
-    root = config.REPOSITORY_PATH.resolve()
+    root = (repository or config.REPOSITORY_PATH).resolve()
     program = root / str(year) / client / program_name
     folders = [program / name for name in ("00_ZERO_ZERO", "01_AJUSTES", "02_APROVADO")]
     destination = folders[0] / source.name

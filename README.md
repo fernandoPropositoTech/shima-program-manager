@@ -81,17 +81,16 @@ Aprovação do programa
 - Aprovação manual de programas.
 - Detecção de unidades removíveis no Windows.
 - Testes automatizados dos módulos.
+- Interface web local com dashboard, filtros por cliente e código, cadastro de originais, importação de ajustes e aprovação.
+- Consulta e download do original, do ajuste atual e da cópia aprovada, quando disponíveis.
 
 ## 6. Funcionalidades planejadas
 
-- Interface web local.
 - Cadastro de clientes.
-- Cadastro de programas industriais pela interface.
 - Banco de dados relacional.
 - Histórico completo de versões.
 - Recuperação de versões anteriores.
-- Consulta por cliente, código e modelo.
-- Controle de aprovação pela interface.
+- Consulta por modelo.
 - Autenticação de usuários.
 - Controle de permissões.
 - Backup e recuperação de dados.
@@ -108,20 +107,18 @@ Aprovação do programa
 - GitHub
 - Windows
 
-### Arquitetura planejada
+### Interface web local
 
 - Python 3.12
 - FastAPI
-- SQLAlchemy
-- SQLite
 - Jinja2
 - HTML
 - CSS
 - Uvicorn
 
-## 8. Arquitetura proposta
+## 8. Arquitetura
 
-O sistema utilizará uma arquitetura monolítica organizada em camadas, separando a interface, as regras de negócio e o armazenamento de dados.
+O MVP usa uma arquitetura monolítica com interface, regras de negócio e armazenamento em arquivos locais. SQLAlchemy e SQLite fazem parte da evolução planejada.
 
 ```text
 Interface Web
@@ -134,16 +131,20 @@ API - FastAPI
 Regras de negócio - Python
         |
         v
-Camada de persistência - SQLAlchemy
-        |
-        +----------------------+
-        |                      |
-        v                      v
-Banco SQLite            Arquivos locais
-Metadados               Programas industriais
+Arquivos locais do ambiente demonstrativo
 ```
 
-A aplicação será executada localmente, sem depender de conexão permanente com a internet.
+A aplicação reutiliza os seguintes contratos Python. Os argumentos opcionais de caminho permitem apontar a interface para a área demonstrativa, mantendo os caminhos padrão dos módulos.
+
+| Módulo | Entrada | Resultado |
+|---|---|---|
+| `program_finder.list_programs` | Repositório opcional | Percorre metadados dos originais. `find_program(código)` retorna a primeira correspondência ou `None`. |
+| `program_registrar.register_program` | Ano, cliente, código e caminho do `.000` | Dicionário com status e caminhos. Publica o original sem sobrescrita. |
+| `return_identifier.identify_return` | Nome do `.112`, repositório e área de retorno opcionais | Dicionário com status e correspondências pelo código. |
+| `adjustment_importer.import_adjustment` | Nome do `.112`, caminhos opcionais e autorização de substituição | Dicionário com status e caminho do ajuste. |
+| `program_approver.get_approval_status` e `approve_program` | Ano, cliente, código e repositório opcional | Dicionário com status e caminhos. A consulta compara o conteúdo e a aprovação publica a cópia do ajuste. |
+
+A aplicação pode ser executada localmente sem conexão permanente com a internet. A configuração do Render publica uma demonstração isolada.
 
 ## 9. Estrutura do projeto
 
@@ -249,32 +250,35 @@ O projeto considera os seguintes princípios:
 
 Os mecanismos de autenticação, histórico completo e backup fazem parte da evolução planejada.
 
-## 14. Prototipação
+## 14. Interface local e demonstração
 
-Foram planejadas três interfaces principais:
+Na raiz do projeto, execute no Windows PowerShell com Python 3.12 ou superior:
 
-### Tela 1 - Consulta de programas
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m scripts.generate_demo_data
+.\.venv\Scripts\python.exe -m uvicorn app.web:app --host 127.0.0.1 --port 8000 --workers 1
+```
 
-Pesquisa por cliente, código ou modelo, permitindo localizar programas industriais e acessar seu histórico.
+Abra [a interface local](http://127.0.0.1:8000). A interface usa `demo_data/repository` como armazenamento. O gerador cria arquivos de texto fictícios nessa área e disponibiliza arquivos para upload em `demo_data/uploads`. A pasta `demo_data` é ignorada pelo Git. Use apenas arquivos fictícios durante a demonstração.
 
-### Tela 2 - Cadastro e importação
+1. Na tela **Programas**, confira os totais do repositório e pesquise por trecho do cliente ou código. Abra `DEMO-101` para ver um ajuste aprovado e `DEMO-202` para ver um ajuste pendente.
+2. Em **Cadastro e importação**, cadastre `DEMO-404.000` com o código `DEMO-404`, um ano de quatro dígitos e um cliente fictício. Importe `DEMO-404.112`. O código do ajuste deve corresponder a um único original no repositório. O limite por arquivo é de 16 MiB.
+3. Na consulta de `DEMO-404`, baixe o original e o ajuste. Marque a confirmação e clique em **Aprovar ajuste**. A aprovação mantém o original e publica uma cópia do ajuste. Quando um ajuste diferente é importado com autorização de substituição, a cópia aprovada anterior fica disponível até nova aprovação.
 
-Cadastro de clientes e programas, armazenamento de arquivos originais e importação de programas ajustados.
-
-### Tela 3 - Histórico e aprovação
-
-Visualização das versões, identificação de programas aprovados e recuperação de arquivos anteriores.
-
-Os protótipos representam a proposta visual e funcional do sistema.
+Para demonstrar a acessibilidade, use Tab e Shift+Tab para percorrer menus e formulários, observe o foco e ative **Alto contraste** pelo teclado. Navegue para outra tela para verificar a persistência da preferência. Ajuste o zoom do navegador para 200% e repita a pesquisa, o cadastro e a aprovação. Os estados são indicados por texto.
 
 ## 15. Testes automatizados
 
 O projeto utiliza a biblioteca unittest para testar os módulos implementados.
 
-Para executar os testes:
+Em um ambiente Python com as dependências de desenvolvimento, execute:
 
-```bash
-python -B -m unittest discover -s tests -v
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m coverage run --source=app -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m coverage report -m --fail-under=90
 ```
 
 Os testes abrangem funcionalidades como:
@@ -287,6 +291,24 @@ Os testes abrangem funcionalidades como:
 - Cadastro de programas.
 - Aprovação de programas.
 - Detecção de dispositivos removíveis.
+- Rotas web, fluxo de aprovação e validação de uploads.
+- Saúde, autenticação, origem, limites de requisição e reinicialização do ambiente em nuvem.
+
+O CI executa a suíte em Windows e Ubuntu com Python 3.12.
+
+### Experiência Prática IV — Publicação no Render
+
+1. Após revisar as alterações e os resultados do CI, registre os arquivos do MVP e desta etapa no Git e envie a branch escolhida para o GitHub. Confirme que `render.yaml`, os templates, `app/static/style.css` e `app/static/contrast.js` fazem parte da revisão publicada.
+2. No painel do Render, crie um **Blueprint**, conecte o repositório e selecione a branch e o `render.yaml` na raiz. Confirme o plano Free, informe `SHIMA_DEMO_PASSWORD` com uma senha aleatória de pelo menos 24 caracteres e aplique a configuração. Guarde a senha fora do Git. Use o endereço HTTPS padrão `onrender.com` informado pelo Render. [Documentação de Blueprints](https://render.com/docs/infrastructure-as-code)
+3. O serviço usa Python 3.12, instala `requirements.txt` e executa Uvicorn com um processo na porta `$PORT`. Os deploys automáticos ficam desativados. Use **Manual Deploy** no painel para publicar uma revisão posterior. [Referência de Blueprint](https://render.com/docs/blueprint-spec)
+4. Abra `/health` no endereço do serviço. A resposta saudável é HTTP 200 com `{"status":"ok"}`. Em execução na nuvem, a ausência do diretório demonstrativo gera 503. Falhas na criação da base impedem a inicialização. Em **Logs**, acompanhe método, rota, código HTTP e tempo até o início da resposta, além das falhas de armazenamento. O log da aplicação omite parâmetros de busca, credenciais e conteúdo dos uploads. [Verificações de saúde do Render](https://render.com/docs/health-checks)
+5. Abra a interface e autentique-se com o usuário `demo` e a senha configurada. Verifique o alto contraste e o fluxo completo de cadastro, importação e aprovação com `DEMO-404.000` e `DEMO-404.112` do gerador local. Selecione **Cliente Fictício** no cadastro. Para demonstrar a substituição e nova aprovação, importe o arquivo de `demo_data/uploads/novo_ajuste/DEMO-404.112`.
+
+**Segurança da demonstração.** A autenticação HTTP Basic sobre HTTPS protege telas, downloads e alterações. Os formulários exigem a origem HTTPS exata do serviço e os uploads em nuvem aceitam apenas bytes correspondentes aos arquivos fictícios do gerador, com códigos `DEMO-000` a `DEMO-999` e clientes da lista. O corpo de uma solicitação em nuvem é limitado a 8 KiB. No modo local, o limite por arquivo permanece em 16 MiB. As rotas de arquivo validam os nomes, restringem a seleção a tipos conhecidos e rejeitam caminhos redirecionados por links. A aprovação exige confirmação e verifica o hash do ajuste atual.
+
+**Persistência.** O plano demonstrativo cria um repositório temporário novo com os exemplos fictícios a cada inicialização. Cadastros, ajustes e aprovações são compartilhados durante a execução e perdidos em reinícios, suspensão ou novos deploys. O plano Free pode suspender o serviço por inatividade, com atraso no próximo acesso. Para uma evolução com persistência, arquivos poderiam ficar em armazenamento de objetos ou em um disco persistente de plano pago, e os metadados em um banco. Essas opções exigem outra configuração e não fazem parte deste Blueprint. [Sistema de arquivos no Render](https://render.com/docs/faq) · [Discos persistentes](https://render.com/docs/disks)
+
+**Limitações.** A credencial compartilhada concede as mesmas operações a todos os participantes. A demonstração ainda carece de contas individuais, permissões por função, trilha de auditoria, backup e limitação por usuário. Os nomes têm correspondência exata e o sistema de arquivos Linux diferencia maiúsculas de minúsculas. A publicação atômica usa links físicos entre arquivos na mesma pasta e requer suporte do sistema de arquivos. Os módulos de USB físico continuam específicos do Windows e ficam fora do fluxo web.
 
 ## 16. Plano de validação
 
@@ -335,8 +357,8 @@ Os indicadores representam metas de validação, não resultados comprovados.
 
 ### Etapa 4 - Interface e segurança
 
-- [ ] Implementação da API FastAPI
-- [ ] Desenvolvimento das interfaces
+- [x] Implementação das rotas FastAPI do MVP
+- [x] Desenvolvimento das interfaces do MVP
 - [ ] Autenticação
 - [ ] Controle de permissões
 - [ ] Backup e recuperação
@@ -354,6 +376,8 @@ Os indicadores representam metas de validação, não resultados comprovados.
 O projeto está relacionado ao Objetivo de Desenvolvimento Sustentável 9 (ODS 9), Indústria, Inovação e Infraestrutura.
 
 A proposta busca contribuir para a modernização dos processos industriais, redução de retrabalho e melhor aproveitamento dos recursos produtivos.
+
+Na demonstração acadêmica, o fluxo digital de localização e aprovação e os recursos de acessibilidade ilustram a modernização inclusiva dos processos em relação à meta 9.4. O MVP ainda não mede ganhos de eficiência no ambiente industrial.
 
 ## 19. Privacidade dos dados
 
@@ -373,7 +397,7 @@ Programas industriais reais, informações confidenciais de clientes e arquivos 
 
 Em desenvolvimento.
 
-O projeto possui módulos iniciais implementados em Python e está evoluindo para uma aplicação com banco de dados relacional, interface web, controle de versões e rastreabilidade industrial.
+O MVP web local está implementado e a demonstração tem configuração para publicação no Render. Banco de dados relacional, contas individuais, permissões por função, histórico e recuperação de versões, backup e integração web com USB e importação em lote permanecem planejados.
 
 ## 22. Autor
 
@@ -386,4 +410,3 @@ https://github.com/fernandoPropositoTech
 
 LinkedIn:
 https://www.linkedin.com/in/fernando-caruzo-6131781bb/
-meworks ou dependências externas.

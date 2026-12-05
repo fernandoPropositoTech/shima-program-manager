@@ -1,0 +1,38 @@
+﻿{% extends "base.html" %}
+{% block title %}Programas{% endblock %}
+{% block content %}
+<h1>Programas industriais</h1>
+<dl class="metrics">
+  <div><dt>Originais cadastrados</dt><dd>{{ total }}</dd></div>
+  <div><dt>Programas com ajuste</dt><dd>{{ adjusted }}</dd></div>
+  <div><dt>Ajustes atuais aprovados</dt><dd>{{ approved }}</dd></div>
+</dl>
+<section class="panel" aria-labelledby="search">
+  <h2 id="search">Consultar programas</h2>
+  <form method="get" action="/" class="search">
+    <div><label for="cliente">Cliente</label><input id="cliente" name="cliente" value="{{ cliente }}"></div>
+    <div><label for="codigo">Código do programa</label><input id="codigo" name="codigo" value="{{ codigo }}"></div>
+    <button type="submit">Pesquisar</button>
+    {% if cliente or codigo %}<a class="button secondary" href="/">Limpar filtros</a>{% endif %}
+  </form>
+</section>
+<section aria-labelledby="results">
+  <h2 id="results">Resultados ({{ programs|length }})</h2>
+  {% if programs %}
+  <ul class="programs">
+    {% for p in programs %}
+    <li class="panel program">
+      <div><h3>{{ p.codigo }}</h3><p>{{ p.cliente }} · {{ p.ano }}</p></div>
+      <div>
+        <p>Original (.000){% if p.files.ajuste.is_file() %} · Ajustado (.112){% endif %}{% if p.files.aprovado.is_file() %} · Aprovado (.112){% endif %}</p>
+        <p><strong>{{ p.label }}</strong></p>
+      </div>
+      <a class="button secondary" href="/programa?{{ p.query }}" aria-label="Consultar {{ p.codigo }}, {{ p.cliente }}, {{ p.ano }}">Consultar</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="panel">{% if cliente or codigo %}Nenhum programa encontrado para os filtros informados.{% else %}Nenhum programa cadastrado. Use o menu Cadastro e importação para começar.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

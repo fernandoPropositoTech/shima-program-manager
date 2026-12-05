@@ -1,3 +1,4 @@
+
 """Testes de lote com arquivos exclusivamente simulados."""
 
 from pathlib import Path
@@ -13,7 +14,7 @@ class BatchProcessorTests(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve()
         self.repository = self.root / "repository"
         self.usb = self.root / "simulated_usb"
         self.repository.mkdir()
