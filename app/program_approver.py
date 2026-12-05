@@ -10,14 +10,14 @@ from app.adjustment_importer import _same_content
 from app.program_registrar import _validate_name
 
 
-def _paths(year, client, program_name):
+def _paths(year, client, program_name, repository):
     if (type(year) not in (int, str) or len(str(year)) != 4
             or not str(year).isascii() or not str(year).isdecimal()
             or not 1000 <= int(year) <= 9999):
         raise ValueError("Ano deve ter quatro digitos, entre 1000 e 9999.")
     _validate_name(client)
     _validate_name(program_name)
-    root = config.REPOSITORY_PATH.resolve()
+    root = (repository or config.REPOSITORY_PATH).resolve()
     base = root / str(year) / client / program_name
     source = base / "01_AJUSTES" / f"{program_name}.112"
     destination = base / "02_APROVADO" / f"{program_name}.112"
@@ -37,12 +37,12 @@ def _result(year, client, program_name, source, destination, status):
             "status": status}
 
 
-def get_approval_status(year, client, program_name) -> dict:
+def get_approval_status(year, client, program_name, *, repository=None) -> dict:
     """Consulta somente por conteudo, sem escrever arquivos.
 
     Ajuste ausente (inclusive programa inexistente) retorna sem_ajuste.
     """
-    source, destination = _paths(year, client, program_name)
+    source, destination = _paths(year, client, program_name, repository)
     if not source.is_file():
         status = "sem_ajuste"
     elif not destination.is_file():
@@ -54,13 +54,13 @@ def get_approval_status(year, client, program_name) -> dict:
     return _result(year, client, program_name, source, destination, status)
 
 
-def approve_program(year, client, program_name) -> dict:
+def approve_program(year, client, program_name, *, repository=None) -> dict:
     """Aprova por chamada explicita; nao acessa USB nem modifica ZERO-ZERO.
 
     Falhas de E/S sao propagadas. O aprovado so e substituido apos a copia
     completa e sincronizada; temporarios sao removidos tambem em falhas.
     """
-    source, destination = _paths(year, client, program_name)
+    source, destination = _paths(year, client, program_name, repository)
     if not source.is_file():
         return _result(year, client, program_name, source, destination, "ajuste_nao_encontrado")
     existed = destination.is_file()

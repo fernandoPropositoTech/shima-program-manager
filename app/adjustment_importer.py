@@ -19,13 +19,14 @@ def _same_content(first: Path, second: Path) -> bool:
                 return True
 
 
-def import_adjustment(filename: str) -> dict:
+def import_adjustment(filename: str, *, repository=None, usb=None, replace=True) -> dict:
     """Copia um retorno identificado e preserva o USB e o ZERO-ZERO.
 
     Erros de E/S sao propagados; falhas antes da substituicao preservam
     o ajuste anterior. O temporario e removido mesmo em caso de falha.
+    Com replace=False, um ajuste diferente no destino requer autorizacao.
     """
-    result = return_identifier.identify_return(filename)
+    result = return_identifier.identify_return(filename, repository=repository, usb=usb)
     result["arquivo_destino"] = None
     if result["status"] != "identificado":
         return result
@@ -46,6 +47,9 @@ def import_adjustment(filename: str) -> dict:
     if existed and _same_content(source, destination):
         result["status"] = "sem_alteracao"
         return result
+    if existed and not replace:
+        result["status"] = "substituicao_requerida"
+        return result
 
     adjustments.mkdir(exist_ok=True)
     temporary = None
@@ -58,7 +62,14 @@ def import_adjustment(filename: str) -> dict:
             output.flush()
             os.fsync(output.fileno())
         # Ambos os arquivos estao na mesma pasta/volume; fechado no Windows.
-        temporary.replace(destination)
+        if replace:
+            temporary.replace(destination)
+        else:
+            try:
+                os.link(temporary, destination)
+            except FileExistsError:
+                result["status"] = "substituicao_requerida"
+                return result
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)

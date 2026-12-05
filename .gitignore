@@ -15,3 +15,4 @@ Desktop.ini
 !/simulated_usb/.gitkeep
 
 .coverage
+/demo_data/

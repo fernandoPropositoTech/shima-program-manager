@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: shima-program-manager-demo
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -m uvicorn app.web:app --host 0.0.0.0 --port "$PORT" --workers 1 --no-proxy-headers --no-access-log
+    healthCheckPath: /health
+    envVars:
+      - key: SHIMA_CLOUD_DEMO
+        value: "1"
+      - key: SHIMA_DEMO_PASSWORD
+        sync: false

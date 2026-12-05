@@ -32,8 +32,7 @@ def _require_contained(path: Path, root: Path) -> None:
         raise ValueError("Caminho fora da area configurada.") from None
 
 
-def _find_matches(program: str) -> list:
-    repository = config.REPOSITORY_PATH
+def _find_matches(program: str, repository: Path) -> list:
     matches = []
     for path in sorted(repository.glob("*/*/*/00_ZERO_ZERO/*.000")):
         year, client, name, _, filename = path.relative_to(repository).parts
@@ -51,7 +50,7 @@ def _find_matches(program: str) -> list:
     return matches
 
 
-def identify_return(filename: str) -> dict:
+def identify_return(filename: str, *, repository=None, usb=None) -> dict:
     """Identifica, por exemplo, 'AR09FC1.112', sem modificar arquivos.
 
     Retorna todas as correspondencias; so preenche ano, cliente e
@@ -59,8 +58,9 @@ def identify_return(filename: str) -> dict:
     Entradas invalidas ou caminhos fora das areas geram ValueError.
     """
     program = _validate_filename(filename)
-    adjusted = config.USB_PATH / filename
-    _require_contained(adjusted, config.USB_PATH)
+    usb = usb or config.USB_PATH
+    adjusted = usb / filename
+    _require_contained(adjusted, usb)
     result = {
         "ano": None,
         "cliente": None,
@@ -73,7 +73,7 @@ def identify_return(filename: str) -> dict:
     if not adjusted.is_file():
         return result
 
-    matches = _find_matches(program)
+    matches = _find_matches(program, repository or config.REPOSITORY_PATH)
     result["correspondencias"] = matches
     if len(matches) == 1:
         result.update(matches[0])
